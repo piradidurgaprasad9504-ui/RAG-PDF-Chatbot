@@ -1,0 +1,12 @@
+streamlit
+pymupdf
+sentence-transformers
+faiss-cpu
+langchain
+langchain-community
+langchain-text-splitters
+ollama
+pytesseract
+Pillow
+rank-bm25
+numpy
