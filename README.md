@@ -88,8 +88,8 @@ Answer + Page Citations
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/durgaprasadpiradi-jpg/02-RAG-PDF-Chatbot.git
-cd 02-RAG-PDF-Chatbot
+git clone https://github.com/piradidurgaprasad9504-ui/RAG-PDF-Chatbot.git
+cd RAG-PDF-Chatbot
 ```
 
 ### 2. Create a virtual environment
@@ -165,5 +165,5 @@ streamlit run app.py
 
 **Durga Prasad**
 
-- GitHub: https://https://github.com/piradidurgaprasad9504-ui
+- GitHub: https://github.com/piradidurgaprasad9504-ui
 - LinkedIn: https://linkedin.com/in/piradi-durga-prasad
