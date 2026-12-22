@@ -631,9 +631,10 @@ if uploaded_file:
         "Run source-grounded answer verification (uses extra RAM)", value=False
     )
     st.caption(
-        "Normally keep this unchecked. Enable it when you want the local model "
-        "to check answer claims against retrieved PDF text. Verification is heuristic."
-    )
+      st.caption(
+    "Normally keep this unchecked. Enable it when you want the Groq model "
+    "to check answer claims against retrieved PDF text. Verification is heuristic."
+)
 
     for message in st.session_state.chat_history:
         with st.chat_message(message["role"]):
