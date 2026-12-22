@@ -626,15 +626,15 @@ if uploaded_file:
         st.session_state.last_retrieved_sources = []
         st.session_state.last_application_list = None
         st.rerun()
-
     verify_enabled = st.checkbox(
         "Run source-grounded answer verification (uses extra RAM)", value=False
     )
+
     st.caption(
-      st.caption(
-    "Normally keep this unchecked. Enable it when you want the Groq model "
-    "to check answer claims against retrieved PDF text. Verification is heuristic."
-)
+        "Normally keep this unchecked. Enable it when you want the Groq model "
+        "to check answer claims against retrieved PDF text. Verification is heuristic."
+    )
+   
 
     for message in st.session_state.chat_history:
         with st.chat_message(message["role"]):
