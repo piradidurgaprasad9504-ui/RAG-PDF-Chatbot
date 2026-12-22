@@ -5,7 +5,8 @@ import pytesseract
 import io
 import faiss
 import numpy as np
-import ollama
+from groq import Groq
+import os
 import hashlib
 
 from PIL import Image
@@ -17,8 +18,11 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 # 1. CONFIGURATION
 # ============================================================
 
-pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
-LLM_MODEL = "qwen2.5:1.5b"
+if os.path.exists(r"C:\Program Files\Tesseract-OCR\tesseract.exe"):
+    pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+
+LLM_MODEL = "openai/gpt-oss-20b"
+client = Groq(api_key=st.secrets["GROQ_API_KEY"])
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 
 ANSWER_OPTIONS = {
@@ -418,16 +422,16 @@ Be conservative. Check every claim independently. Return exactly one line per cl
 4 | UNCERTAIN | Short reason
 Do not add other text."""
     try:
-        response = ollama.chat(
+        response = client.chat.completions.create(
             model=LLM_MODEL,
             messages=[
                 {"role": "system", "content": "You are a careful PDF evidence verifier. Use only supplied evidence."},
                 {"role": "user", "content": prompt},
             ],
-            options=VERIFY_OPTIONS,
-            keep_alive="10m",
+            temperature=0,
+            max_tokens=180,
         )
-        raw = response["message"]["content"].strip()
+        raw = (response.choices[0].message.content or "").strip()
         results = {}
         for line in raw.splitlines():
             match = re.match(
@@ -526,16 +530,16 @@ LATEST QUESTION:
 
 STANDALONE SEARCH QUERY:"""
     try:
-        response = ollama.chat(
+        response = client.chat.completions.create(
             model=LLM_MODEL,
             messages=[
                 {"role": "system", "content": "Rewrite follow-up questions for PDF retrieval. Return only the rewritten query."},
                 {"role": "user", "content": prompt},
             ],
-            options=REWRITE_OPTIONS,
-            keep_alive="10m",
+            temperature=0,
+            max_tokens=100,
         )
-        rewritten = response["message"]["content"].strip()
+        rewritten = (response.choices[0].message.content or "").strip()
         rewritten = re.sub(r"^(standalone search query|rewritten query)\s*:\s*", "", rewritten, flags=re.IGNORECASE)
         rewritten = rewritten.strip("\"'` ")
         if not rewritten or rewritten.lower() == question.lower():
@@ -608,7 +612,7 @@ if uploaded_file:
     st.write("Retrieval Method: FAISS cosine similarity + BM25 + RRF")
     st.write("Candidate Retrieval: Top 20")
     st.write("Final Retrieved Chunks: Top 5")
-    st.caption(f"Local LLM: {LLM_MODEL} | Streaming enabled")
+    st.caption(f"Groq LLM: {LLM_MODEL} | Streaming enabled")
 
     application_lists = extract_application_lists(page_chunks)
 
@@ -742,18 +746,18 @@ STRICT RULES:
                     with st.chat_message("assistant"):
                         answer_placeholder = st.empty()
                         answer = ""
-                        response_stream = ollama.chat(
+                        response_stream = client.chat.completions.create(
                             model=LLM_MODEL,
                             messages=[
                                 {"role": "system", "content": system_prompt},
                                 {"role": "user", "content": user_prompt},
                             ],
-                            options=ANSWER_OPTIONS,
+                            temperature=0,
+                            max_tokens=500,
                             stream=True,
-                            keep_alive="10m",
                         )
                         for part in response_stream:
-                            token = part.get("message", {}).get("content", "")
+                            token = part.choices[0].delta.content or ""
                             if token:
                                 answer += token
                                 answer_placeholder.markdown(answer + " ▌")
@@ -795,7 +799,7 @@ STRICT RULES:
                     verification = verify_answer_with_sources(answer, retrieved_chunks)
                 with st.expander("🔍 View Source-Grounded Verification", expanded=True):
                     st.caption(
-                        "A local Qwen verifier compares claims with retrieved PDF evidence. "
+                        "The Groq model compares claims with retrieved PDF evidence. "
                         "This is a heuristic, not proof of correctness."
                     )
                     st.write(verification["status"])
@@ -841,8 +845,8 @@ STRICT RULES:
         except Exception as error:
             st.error(f"Something went wrong: {error}")
             st.info(
-                "Check that Ollama is running and qwen2.5:1.5b is installed. "
-                "If a memory allocation error appears, close other applications and restart Ollama."
+                "Check your Groq API key, internet connection, and model availability. "
+                "Make sure GROQ_API_KEY is configured in Streamlit Secrets."
             )
 
     # ========================================================

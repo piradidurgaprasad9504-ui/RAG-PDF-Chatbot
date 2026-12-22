@@ -5,7 +5,7 @@ faiss-cpu
 langchain
 langchain-community
 langchain-text-splitters
-ollama
+groq
 pytesseract
 Pillow
 rank-bm25
