@@ -1078,11 +1078,24 @@ for message in st.session_state.messages:
                     st.markdown(
                         f"**Page {source['page']}**  \n{source['text']}"
                     )
-
-
 # ============================================================
 # 15. CHAT INPUT + ANSWERING
 # ============================================================
+
+col1, col2 = st.columns([1, 1])
+
+with col1:
+    if st.button("🗑️ Clear Chat History", use_container_width=True):
+        st.session_state.messages = []
+        st.session_state.last_sources = []
+        st.rerun()
+
+with col2:
+    verify_enabled = st.checkbox(
+        "Enable answer verification",
+        value=True,
+        help="When enabled, Groq checks answer claims against retrieved PDF passages."
+    )
 
 question = st.chat_input(
     "Ask a question about your PDF...",
@@ -1110,6 +1123,7 @@ if question:
                     bm25=st.session_state.bm25,
                     top_k=TOP_K,
                 )
+
                 context = format_context(retrieved_chunks)
 
             with st.spinner("Generating a source-grounded answer..."):
@@ -1117,36 +1131,62 @@ if question:
 
             st.markdown(answer)
 
-            citation_check = validate_citations(answer, retrieved_chunks)
+            citation_check = validate_citations(
+                answer, retrieved_chunks
+            )
+
             if not citation_check["valid"]:
                 st.warning(
                     "Citation check: some citations may be missing or may not "
                     "match the retrieved passages."
                 )
 
-            with st.spinner("Checking answer claims against PDF sources..."):
-                verification = verify_answer_with_sources(
-                    answer, retrieved_chunks
-                )
+            # Optional answer verification
+            verification = []
 
-            with st.expander("🔎 Answer verification", expanded=False):
-                st.caption(
-                    "This is an AI-based evidence check, not a guarantee. "
-                    "Review the cited PDF pages for important decisions."
-                )
-                if not verification:
-                    st.write("No separate factual claims were available to verify.")
-                for item in verification:
-                    st.markdown(f"**{item['label']}** — {item['claim']}")
-                    st.caption(item["reason"])
+            if verify_enabled:
+                with st.spinner(
+                    "Checking answer claims against PDF sources..."
+                ):
+                    verification = verify_answer_with_sources(
+                        answer, retrieved_chunks
+                    )
 
-            with st.expander("📖 Retrieved PDF sources", expanded=False):
+                with st.expander(
+                    "🔎 Answer verification",
+                    expanded=False
+                ):
+                    st.caption(
+                        "This is an AI-based evidence check, not a guarantee. "
+                        "Review the cited PDF pages for important decisions."
+                    )
+
+                    if not verification:
+                        st.write(
+                            "No separate factual claims were available to verify."
+                        )
+
+                    for item in verification:
+                        st.markdown(
+                            f"**{item['label']}** — {item['claim']}"
+                        )
+                        st.caption(item["reason"])
+
+            else:
+                st.caption("Answer verification skipped.")
+
+            # Retrieved PDF sources
+            with st.expander(
+                "📖 Retrieved PDF sources",
+                expanded=False
+            ):
                 for source in retrieved_chunks:
                     st.markdown(
                         f"**Page {source['page']}**  \n{source['text']}"
                     )
                     st.divider()
 
+            # Save assistant response
             st.session_state.messages.append(
                 {
                     "role": "assistant",
@@ -1156,9 +1196,15 @@ if question:
                 }
             )
 
+            st.session_state.last_sources = retrieved_chunks
+
         except Exception as error:
             error_text = f"Something went wrong: {error}"
             st.error(error_text)
+
             st.session_state.messages.append(
-                {"role": "assistant", "content": error_text}
+                {
+                    "role": "assistant",
+                    "content": error_text,
+                }
             )
