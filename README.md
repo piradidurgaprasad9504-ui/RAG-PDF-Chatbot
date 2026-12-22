@@ -6,6 +6,17 @@ An AI-powered PDF question-answering application that uses Retrieval-Augmented G
 Try the application here:
 
 [**Open RAG PDF Chatbot**](https://rag-pdf-chatbot-g6g245pc2qvhaihpjutekx.streamlit.app/)
+## 📸 Screenshots
+
+![Screenshot 1](screenshots/Screenshot%202026-12-22%20162711.png)
+
+![Screenshot 2](screenshots/Screenshot%202026-12-22%20163004.png)
+
+![Screenshot 3](screenshots/Screenshot%202026-12-22%20163049.png)
+
+![Screenshot 4](screenshots/Screenshot%202026-12-22%20163124.png)
+
+![Screenshot 5](screenshots/Screenshot%202026-12-22%20163141.png)
 
 ## Project Overview
 
