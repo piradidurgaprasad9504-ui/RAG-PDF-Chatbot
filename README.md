@@ -1,6 +1,11 @@
 # RAG-Based PDF Chatbot
 
 An AI-powered PDF question-answering application that uses Retrieval-Augmented Generation (RAG) to answer questions from uploaded PDF documents using a locally running LLM.
+## 🚀 Live Demo
+
+Try the application here:
+
+[**Open RAG PDF Chatbot**](https://rag-pdf-chatbot-g6g245pc2qvhaihpjutekx.streamlit.app/)
 
 ## Project Overview
 
